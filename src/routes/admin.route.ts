@@ -6,6 +6,8 @@ import {
   profile,
   sections,
   timeline,
+  heroLayers,
+  siteTexts,
   projects,
   socials,
   skillItems,
@@ -18,6 +20,7 @@ import { crudRoutes } from "../lib/crud.js";
 import { sendError } from "../lib/http.js";
 import {
   createBriefSchema,
+  createHeroLayerSchema,
   createProfileSchema,
   createProjectSchema,
   createProjectTagSchema,
@@ -25,9 +28,11 @@ import {
   createSectionSchema,
   createSkillCategorySchema,
   createSkillItemSchema,
+  createSiteTextSchema,
   createSocialSchema,
   createTimelineItemSchema,
   updateBriefSchema,
+  updateHeroLayerSchema,
   updateProfileSchema,
   updateProjectSchema,
   updateProjectTagSchema,
@@ -35,6 +40,7 @@ import {
   updateSectionSchema,
   updateSkillCategorySchema,
   updateSkillItemSchema,
+  updateSiteTextSchema,
   updateSocialSchema,
   updateTimelineItemSchema,
 } from "../models/index.js";
@@ -103,6 +109,34 @@ router.use(
     create: (data) => db.insert(timeline).values(data).returning(),
     update: (id, data) => db.update(timeline).set(data).where(eq(timeline.id, id)).returning(),
     remove: (id) => db.delete(timeline).where(eq(timeline.id, id)),
+  }),
+);
+
+// ── Hero layers ───────────────────────────────────────────
+router.use(
+  crudRoutes({
+    path: "/hero-layers",
+    label: "de la couche du hero",
+    createSchema: createHeroLayerSchema,
+    updateSchema: updateHeroLayerSchema,
+    list: () => db.select().from(heroLayers).orderBy(heroLayers.order),
+    create: (data) => db.insert(heroLayers).values(data).returning(),
+    update: (id, data) => db.update(heroLayers).set(data).where(eq(heroLayers.id, id)).returning(),
+    remove: (id) => db.delete(heroLayers).where(eq(heroLayers.id, id)),
+  }),
+);
+
+// ── Textes du site ────────────────────────────────────────
+router.use(
+  crudRoutes({
+    path: "/site-texts",
+    label: "du texte",
+    createSchema: createSiteTextSchema,
+    updateSchema: updateSiteTextSchema,
+    list: () => db.select().from(siteTexts).orderBy(siteTexts.id),
+    create: (data) => db.insert(siteTexts).values(data).returning(),
+    update: (id, data) => db.update(siteTexts).set(data).where(eq(siteTexts.id, id)).returning(),
+    remove: (id) => db.delete(siteTexts).where(eq(siteTexts.id, id)),
   }),
 );
 

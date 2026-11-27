@@ -1,8 +1,10 @@
 import { db } from "./index.js";
+import { seedSiteTexts } from "./siteTexts.defaults.js";
 import {
   profile,
   sections,
   timeline,
+  heroLayers,
   skillCategories,
   skillItems,
   socials,
@@ -18,10 +20,11 @@ async function seed() {
   await db.insert(profile).values({
     firstName: "Maël",
     lastName: "LLADO",
-    role: "Étudiant en informatique · Développeur web & backend",
-    location: "Bordeaux, France",
+    role: "Je construis des applications web en entier, de l'écran jusqu'au serveur qui les fait tourner.",
+    location:
+      "À Bordeaux, en 2ᵉ année à Ynov. Je cherche une alternance en développement web à partir de septembre 2027.",
     tagline:
-      "Développeur curieux et polyvalent, du front-end en React au back-end en Node.js/Go, avec une sensibilité cybersécurité.",
+      "J'ai commencé par les réseaux et la sécurité en bac pro SN, mention très bien. Depuis, je code pour le web, et je mets en ligne ce que je fais.",
     portraitUrl: "/images/portrait.png",
   });
 
@@ -30,21 +33,21 @@ async function seed() {
     {
       sectionId: "apropos",
       index: "01",
-      title: "À propos de moi",
+      title: "Qui je suis",
       order: 1,
       html: `Bonjour, je m'appelle <strong>Maël LLADO.</strong> Je suis actuellement étudiant à l'école privée <strong>Ynov Campus Bordeaux</strong>, après avoir obtenu mon <strong>Baccalauréat Professionnel SN (Systèmes Numériques), option RISC</strong>, avec la <strong>mention Très Bien</strong>, au lycée polyvalent Jean-Monnet de Libourne.`,
     },
     {
       sectionId: "parcours",
       index: "02",
-      title: "Parcours et expériences",
+      title: "Mon parcours",
       order: 2,
       html: `Passionné d'informatique depuis le collège, j'ai orienté mon parcours vers la programmation. Lors de mes stages chez <strong>Snark Factory</strong>, j'ai découvert le développement web et appris le <strong>HTML, CSS, SCSS et le JavaScript</strong>, en réalisant plusieurs sites en <strong>Vue.js.</strong>`,
     },
     {
       sectionId: "projets-perso",
       index: "03",
-      title: "Projets personnels",
+      title: "Ce que j'ai construit",
       order: 3,
       html: `En autodidacte, j'ai appris le <strong>Python</strong> et développé un de mes plus gros projets : un logiciel de <strong>reconnaissance faciale</strong>, présenté à l'oral de mon Bac. J'ai aussi expérimenté <strong>la programmation de jeux vidéo avec Unreal Engine 5</strong>.`,
     },
@@ -55,6 +58,14 @@ async function seed() {
       order: 4,
       html: `Mon objectif est de continuer à apprendre et à acquérir de l'expérience dans différents domaines de l'informatique. Je souhaite devenir <strong>polyvalent</strong>, aussi bien en <strong>développement web, full-stack</strong> qu'en <strong>programmation de jeux vidéo</strong>. J'ai également une première expérience en <strong>cybersécurité</strong>, grâce à mes trois années de Bac Pro SN RISC et à ma participation à des <strong>CTF</strong>.`,
     },
+  ]);
+
+  // ─── Hero layers ───────────────────────────────────────────
+  await db.insert(heroLayers).values([
+    { layer: "L'interface", tools: "React, TypeScript, GSAP", order: 1 },
+    { layer: "L'API", tools: "Node.js, Express, Zod", order: 2 },
+    { layer: "Les données", tools: "PostgreSQL, Drizzle", order: 3 },
+    { layer: "Le serveur", tools: "Docker, Nginx, Oracle Cloud", order: 4 },
   ]);
 
   // ─── Timeline ──────────────────────────────────────────────
@@ -346,6 +357,8 @@ async function seed() {
     ];
     if (entries.length) await db.insert(projectTechStack).values(entries);
   }
+
+  await seedSiteTexts();
 
   console.log("✓ Seed terminé");
   process.exit(0);
