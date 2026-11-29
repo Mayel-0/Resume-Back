@@ -19,6 +19,7 @@ import {
 import { crudRoutes } from "../lib/crud.js";
 import { sendError } from "../lib/http.js";
 import projectFullRouter from "./projectFull.route.js";
+import uploadsRouter from "./uploads.route.js";
 import {
   createBriefSchema,
   createHeroLayerSchema,
@@ -50,6 +51,7 @@ const router = Router();
 
 // Tout ce qui suit demande d'être connecté
 router.use(verifyToken);
+router.use(uploadsRouter);
 
 // ── Profile ───────────────────────────────────────────────
 // Une seule ligne : pas de création ni de suppression, le PATCH
