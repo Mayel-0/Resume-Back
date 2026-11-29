@@ -51,6 +51,24 @@ export const timeline = pgTable("timeline", {
   order: integer("order").notNull(),
 });
 
+// ─── Hero layers ─────────────────────────────────────────────
+// Lignes « couche + outils » de la liste du hero (une couleur par couche).
+export const heroLayers = pgTable("hero_layers", {
+  id: serial("id").primaryKey(),
+  layer: varchar("layer", { length: 100 }).notNull(),
+  tools: varchar("tools", { length: 200 }).notNull(),
+  order: integer("order").notNull(),
+});
+
+// ─── Site texts ──────────────────────────────────────────────
+// Textes courts de l'interface (boutons, titres, libellés), clé → valeur.
+export const siteTexts = pgTable("site_texts", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 100 }).notNull().unique(),
+  value: text("value").notNull(),
+  label: varchar("label", { length: 150 }).notNull(),
+});
+
 // ─── Skill categories ────────────────────────────────────────
 export const skillCategories = pgTable("skill_categories", {
   id: serial("id").primaryKey(),
