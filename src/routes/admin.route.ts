@@ -209,7 +209,13 @@ router.use(
     list: () => db.select().from(projects).orderBy(projects.order),
     create: (data) => db.insert(projects).values(data).returning(),
     update: (id, data) => db.update(projects).set(data).where(eq(projects.id, id)).returning(),
-    remove: (id) => db.delete(projects).where(eq(projects.id, id)),
+    // tags et stack référencent le projet sans cascade : on les supprime d'abord
+    remove: (id) =>
+      db.transaction(async (tx) => {
+        await tx.delete(projectTags).where(eq(projectTags.projectId, id));
+        await tx.delete(projectTechStack).where(eq(projectTechStack.projectId, id));
+        await tx.delete(projects).where(eq(projects.id, id));
+      }),
   }),
 );
 
