@@ -18,6 +18,11 @@ const envSchema = z.object({
   // (code envoyé par e-mail) ne fonctionnera pas.
   SMTP_USER: optionalString,
   SMTP_PASS: optionalString,
+  // Dossier des images uploadées : un volume Docker, hors du code applicatif
+  // (public/ est dans l'image et serait écrasé à chaque rebuild).
+  UPLOADS_DIR: z.string().min(1).default("/data/uploads"),
+  // Plafond par fichier, appliqué par l'endpoint d'upload (5 Mo par défaut).
+  UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024),
 });
 
 const parsed = envSchema.safeParse(process.env);

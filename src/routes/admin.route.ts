@@ -16,6 +16,7 @@ import {
 } from "../db/schema.js";
 import { crudRoutes } from "../lib/crud.js";
 import { sendError } from "../lib/http.js";
+import projectFullRouter from "./projectFull.route.js";
 import {
   createBriefSchema,
   createProfileSchema,
@@ -164,6 +165,7 @@ router.use(
 );
 
 // ── Projects ──────────────────────────────────────────────
+router.use(projectFullRouter);
 router.use(
   crudRoutes({
     path: "/projects",

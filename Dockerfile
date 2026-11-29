@@ -21,6 +21,11 @@ COPY package.json ./
 # Images, SVG et CV servis par l'API (/images, /svg, /documents)
 COPY public ./public
 
+# Dossier des uploads : créé et rendu à "node" AVANT de déclarer le volume,
+# pour qu'un volume nommé neuf en hérite (sinon il serait root et non inscriptible).
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
+VOLUME /data/uploads
+
 # Ne pas tourner en root
 USER node
 

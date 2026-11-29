@@ -4,6 +4,7 @@ export * from "./admin.js";
 export * from "./brief.js";
 export * from "./profile.js";
 export * from "./project.js";
+export * from "./projectFull.js";
 export * from "./projectTag.js";
 export * from "./projectTechStack.js";
 export * from "./section.js";

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "node:path";
+import { env } from "./env.js";
 
 import apiRoutes from "./routes/index.js";
 import projectRoutes from "./routes/projects.route.js";
@@ -47,6 +48,20 @@ app.use(express.json());
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", message: "Resume Back API is running" });
 });
+// Images uploadées depuis l'admin. Les noms sont générés côté serveur et ne
+// sont jamais réutilisés : le cache peut être long sans risque.
+app.use(
+  "/uploads",
+  express.static(env.UPLOADS_DIR, {
+    maxAge: "30d",
+    immutable: true,
+    index: false,
+    dotfiles: "deny",
+    setHeaders: (res) => {
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    },
+  }),
+);
 app.use("/images", express.static(path.join(process.cwd(), "public/images")));
 
 app.use(

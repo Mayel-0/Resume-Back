@@ -226,6 +226,8 @@ SMTP_PASS=
 | `PORT`         | non         | Port d'écoute (défaut : `3000`)                         |
 | `SMTP_USER`    | non         | Compte Gmail qui envoie le code de connexion            |
 | `SMTP_PASS`    | non         | Mot de passe d'application Gmail                        |
+| `UPLOADS_DIR`  | non         | Dossier des images uploadées (défaut : `/data/uploads`) |
+| `UPLOAD_MAX_BYTES` | non     | Taille max par fichier en octets (défaut : 5 Mo)        |
 
 > Les variables sont validées au démarrage (`src/env.ts`) : s'il manque une variable obligatoire, le serveur s'arrête immédiatement en indiquant laquelle.
 > Sans `SMTP_*`, l'API démarre mais la connexion au panneau admin est impossible.
@@ -288,6 +290,27 @@ location /api {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
 }
+```
+
+### Images uploadées : volume, sauvegarde, restauration
+
+Les images envoyées depuis l'admin vivent dans le volume Docker `resume_uploads`, monté sur `/data/uploads` (variable `UPLOADS_DIR`) et servi sur `/uploads`. Elles survivent à `docker compose up -d --build`. Le dossier `public/images` du dépôt, lui, est écrasé à chaque rebuild.
+
+Le Nginx du serveur doit relayer `/uploads` comme `/images` (`location /uploads { proxy_pass http://127.0.0.1:3000; }`).
+
+```bash
+# Sauvegarde (à ajouter à la routine existante, à côté du pg_dump)
+docker run --rm -v resume_uploads:/data:ro -v "$HOME/backups:/out" alpine \
+  tar czf /out/uploads-$(date +%F).tar.gz -C /data .
+
+# Restauration : arrêter le back, vider le volume, extraire, relancer
+docker compose stop back
+docker run --rm -v resume_uploads:/data -v "$HOME/backups:/in:ro" alpine \
+  sh -c 'find /data -mindepth 1 -delete && tar xzf /in/uploads-AAAA-MM-JJ.tar.gz -C /data && chown -R 1000:1000 /data'
+docker compose start back
+
+# Surveillance de l'espace disque (alerte à 80 %)
+df -h / && docker system df -v | grep resume_uploads
 ```
 
 ### Points de configuration importants
