@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import path from "node:path";
 import { env } from "./env.js";
@@ -27,19 +28,26 @@ import {
 } from "./middleware/error.middleware.js";
 import { requireAllowedOrigin } from "./middleware/csrf.middleware.js";
 
+// Les origines locales de dev ne sont autorisées qu'hors production.
+export const allowedOrigins = [
+  "https://mael-llado.com",
+  "https://www.mael-llado.com",
+  "https://admin.mael-llado.com",
+  ...(env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:5173", "http://localhost:5174"]),
+];
+
 const app = express();
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 // ── Middlewares globaux ──────────────────────────────────────
+// Les images/PDF sont servis à d'autres origines (front, admin).
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "https://mael-llado.com",
-      "https://www.mael-llado.com",
-      "https://admin.mael-llado.com",
-    ],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );

@@ -14,7 +14,8 @@ const envSchema = z.object({
   NODE_ENV: z.string().default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1),
-  JWT_SECRET: z.string().min(1),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET doit faire au moins 32 caractères"),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   // Sans SMTP le serveur démarre quand même, mais la connexion admin
   // (code envoyé par e-mail) ne fonctionnera pas.
   SMTP_USER: optionalString,
