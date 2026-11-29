@@ -13,8 +13,20 @@ const loginRateLimit = rateLimit({
   legacyHeaders: false,
 });
 
-router.post("/login", loginRateLimit, login);
-router.post("/verify-otp", loginRateLimit, verifyOtp);
+// Limite par e-mail en plus de la limite par IP : un attaquant qui change
+// d'IP ne peut pas multiplier ses essais sur un même compte.
+const emailRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) =>
+    typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "no-email",
+  message: { error: "Trop de tentatives. Réessayez dans 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post("/login", loginRateLimit, emailRateLimit, login);
+router.post("/verify-otp", loginRateLimit, emailRateLimit, verifyOtp);
 router.post("/logout", logout);
 
 router.get("/me", verifyToken, (req, res) => {

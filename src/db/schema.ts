@@ -153,7 +153,8 @@ export const briefs = pgTable("briefs", {
 export const otpCodes = pgTable("otp_codes", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
-  code: text("code").notNull(),
+  code: text("code").notNull(), // empreinte HMAC, jamais le code en clair
   expiresAt: timestamp("expires_at").notNull(),
   used: boolean("used").notNull().default(false),
+  attempts: integer("attempts").notNull().default(0),
 });

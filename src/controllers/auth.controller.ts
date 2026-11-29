@@ -1,13 +1,13 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import crypto from "node:crypto";
 import type { CookieOptions, RequestHandler } from "express";
 import { db } from "../db/index.js";
 import { admins, otpCodes } from "../db/schema.js";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, lt, sql } from "drizzle-orm";
 import { env } from "../env.js";
 import { sendError } from "../lib/http.js";
 import { sendOtpEmail } from "../lib/mailer.js";
+import { OTP_MAX_ATTEMPTS, OTP_TTL_MS, generateOtp, hashOtp, otpHashesEqual } from "../lib/otp.js";
 import { loginSchema, verifyOtpSchema, type AdminTokenPayload } from "../models/index.js";
 
 // Mêmes options à la pose et à la suppression, sinon le navigateur
@@ -40,14 +40,16 @@ export const login: RequestHandler = async (req, res) => {
       return;
     }
 
-    const code = crypto.randomInt(100000, 999999).toString();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const code = generateOtp();
+    const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
     // Invalider les anciens codes non utilisés
     await db.delete(otpCodes).where(eq(otpCodes.email, email));
 
     // Stocker le nouveau code
-    await db.insert(otpCodes).values({ email, code, expiresAt });
+    await db
+      .insert(otpCodes)
+      .values({ email, code: hashOtp(env.JWT_SECRET, email, code), expiresAt });
 
     // Envoyer l'email
     await sendOtpEmail(email, code);
@@ -63,29 +65,36 @@ export const verifyOtp: RequestHandler = async (req, res) => {
     const { email, code } = verifyOtpSchema.parse(req.body);
     const now = new Date();
 
-    const otpList = await db
-      .select()
-      .from(otpCodes)
+    // Le compteur est incrémenté AVANT la comparaison, en une seule requête
+    // atomique : des essais parallèles ne dépassent jamais OTP_MAX_ATTEMPTS.
+    const [otp] = await db
+      .update(otpCodes)
+      .set({ attempts: sql`${otpCodes.attempts} + 1` })
       .where(
         and(
           eq(otpCodes.email, email),
-          eq(otpCodes.code, code),
           eq(otpCodes.used, false),
           gt(otpCodes.expiresAt, now),
+          lt(otpCodes.attempts, OTP_MAX_ATTEMPTS),
         ),
-      );
+      )
+      .returning();
 
-    const otp = otpList[0];
-
-    if (!otp) {
+    if (!otp || !otpHashesEqual(otp.code, hashOtp(env.JWT_SECRET, email, code))) {
       res.status(401).json({ error: "Code invalide ou expiré." });
       return;
     }
 
-    await db
+    // Usage unique : si une requête concurrente l'a déjà consommé, on refuse.
+    const consumed = await db
       .update(otpCodes)
       .set({ used: true })
-      .where(eq(otpCodes.id, otp.id));
+      .where(and(eq(otpCodes.id, otp.id), eq(otpCodes.used, false)))
+      .returning({ id: otpCodes.id });
+    if (consumed.length === 0) {
+      res.status(401).json({ error: "Code invalide ou expiré." });
+      return;
+    }
 
     const adminList = await db
       .select()
