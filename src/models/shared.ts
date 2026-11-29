@@ -18,3 +18,21 @@ export function toUpdateSchema<Shape extends z.ZodRawShape>(schema: z.ZodObject<
     .partial()
     .refine((data) => Object.keys(data).length > 0, { message: "Aucun champ à modifier" });
 }
+
+/**
+ * Lien affiché sur le site : http(s), mailto: ou chemin /uploads/... uniquement.
+ * Refuse `javascript:`, `data:` et tout autre schéma (XSS stocké via href).
+ */
+export const safeUrlSchema = z
+  .string()
+  .max(500)
+  .refine(isSafeUrl, { message: "URL non autorisée (http, https, mailto ou /uploads/ uniquement)" });
+
+export function isSafeUrl(value: string): boolean {
+  if (value.startsWith("/uploads/")) return !value.includes("..");
+  try {
+    return ["http:", "https:", "mailto:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
