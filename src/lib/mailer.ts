@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { env } from "../env.js";
 
-export const transporter = nodemailer.createTransport({
+const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
   port: 465,
   secure: true, // Utilise SSL sur le port 465
