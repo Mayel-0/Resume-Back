@@ -25,6 +25,7 @@ import {
   notFoundHandler,
   errorHandler,
 } from "./middleware/error.middleware.js";
+import { requireAllowedOrigin } from "./middleware/csrf.middleware.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -96,7 +97,11 @@ app.use("/api", projectTagsRoutes);
 app.use("/api", projectTechStackRoutes);
 app.use("/api", briefsRoutes);
 
-app.use("/api/admin", adminRoutes);
+const ADMIN_ORIGINS =
+  env.NODE_ENV === "production"
+    ? ["https://admin.mael-llado.com"]
+    : ["https://admin.mael-llado.com", "http://localhost:5174"];
+app.use("/api/admin", requireAllowedOrigin(ADMIN_ORIGINS), adminRoutes);
 
 // ── Gestion d'erreurs ────────────────────────────────────────
 app.use(notFoundHandler);
