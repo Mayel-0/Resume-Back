@@ -3,7 +3,8 @@ FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# --include=dev : tsc a besoin des @types même si NODE_ENV=production est ambiant
+RUN npm ci --include=dev
 
 COPY tsconfig.json ./
 COPY src ./src
