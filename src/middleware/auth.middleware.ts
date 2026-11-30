@@ -14,7 +14,7 @@ export const verifyToken: RequestHandler = (req, res, next) => {
   try {
     // Le contenu du jeton est vérifié lui aussi : une signature valide
     // ne garantit pas la forme des données.
-    req.admin = adminTokenPayloadSchema.parse(jwt.verify(token, env.JWT_SECRET));
+    req.admin = adminTokenPayloadSchema.parse(jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] }));
     next();
   } catch {
     res.status(401).json({ error: "Jeton invalide ou expiré." });

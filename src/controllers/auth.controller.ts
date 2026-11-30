@@ -19,6 +19,9 @@ const sessionCookie: CookieOptions = {
   domain: ".mael-llado.com",
 };
 
+// Hash bcrypt (coût 10) d'un mot de passe jamais utilisé.
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomUUID(), 10);
+
 export const login: RequestHandler = async (req, res) => {
   try {
     const { email, password } = loginSchema.parse(req.body);
@@ -29,13 +32,13 @@ export const login: RequestHandler = async (req, res) => {
       .where(eq(admins.email, email));
     const admin = adminList[0];
 
-    if (!admin) {
-      res.status(401).json({ error: "Email ou mot de passe incorrect" });
-      return;
-    }
-
-    const isPasswordValid = await bcrypt.compare(password, admin.passwordHash);
-    if (!isPasswordValid) {
+    // bcrypt tourne aussi quand l'e-mail est inconnu : même durée de réponse,
+    // pas de moyen de deviner quels e-mails existent.
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      admin?.passwordHash ?? DUMMY_HASH,
+    );
+    if (!admin || !isPasswordValid) {
       res.status(401).json({ error: "Email ou mot de passe incorrect" });
       return;
     }
