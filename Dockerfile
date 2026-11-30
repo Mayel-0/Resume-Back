@@ -1,10 +1,11 @@
+# syntax=docker/dockerfile:1
 # ── Étape 1 : compilation TypeScript ────────────────────────
 FROM node:24-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 # --include=dev : tsc a besoin des @types même si NODE_ENV=production est ambiant
-RUN npm ci --include=dev
+RUN --mount=type=cache,target=/root/.npm npm ci --include=dev
 
 COPY tsconfig.json ./
 COPY src ./src
