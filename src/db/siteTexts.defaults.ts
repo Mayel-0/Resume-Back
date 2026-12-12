@@ -11,6 +11,7 @@ const DEFAULTS: readonly Default[] = [
   ["nav.skills", "Menu : Compétences", "Compétences"],
   ["nav.projects", "Menu : Projets", "Projets"],
   ["nav.contact", "Menu : Contact", "Contact"],
+  ["nav.services", "Menu : Micro-entreprise", "Micro-entreprise"],
   ["nav.projectsDetail", "Menu : détail des projets", "Détail des projets"],
   ["nav.menuOpen", "Menu mobile : ouvrir (accessibilité)", "Ouvrir le menu"],
   ["nav.menuClose", "Menu mobile : fermer (accessibilité)", "Fermer le menu"],
