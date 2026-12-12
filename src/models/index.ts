@@ -3,6 +3,7 @@
 export * from "./admin.js";
 export * from "./brief.js";
 export * from "./heroLayer.js";
+export * from "./service.js";
 export * from "./siteText.js";
 export * from "./profile.js";
 export * from "./project.js";

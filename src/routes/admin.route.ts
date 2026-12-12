@@ -7,6 +7,7 @@ import {
   sections,
   timeline,
   heroLayers,
+  services,
   siteTexts,
   projects,
   socials,
@@ -23,6 +24,7 @@ import uploadsRouter from "./uploads.route.js";
 import {
   createBriefSchema,
   createHeroLayerSchema,
+  createServiceSchema,
   createProfileSchema,
   createProjectSchema,
   createProjectTagSchema,
@@ -35,6 +37,7 @@ import {
   createTimelineItemSchema,
   updateBriefSchema,
   updateHeroLayerSchema,
+  updateServiceSchema,
   updateProfileSchema,
   updateProjectSchema,
   updateProjectTagSchema,
@@ -126,6 +129,20 @@ router.use(
     create: (data) => db.insert(heroLayers).values(data).returning(),
     update: (id, data) => db.update(heroLayers).set(data).where(eq(heroLayers.id, id)).returning(),
     remove: (id) => db.delete(heroLayers).where(eq(heroLayers.id, id)),
+  }),
+);
+
+// ── Offres de la micro-entreprise ─────────────────────────
+router.use(
+  crudRoutes({
+    path: "/services",
+    label: "de l'offre",
+    createSchema: createServiceSchema,
+    updateSchema: updateServiceSchema,
+    list: () => db.select().from(services).orderBy(services.order),
+    create: (data) => db.insert(services).values(data).returning(),
+    update: (id, data) => db.update(services).set(data).where(eq(services.id, id)).returning(),
+    remove: (id) => db.delete(services).where(eq(services.id, id)),
   }),
 );
 

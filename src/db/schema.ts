@@ -60,6 +60,19 @@ export const heroLayers = pgTable("hero_layers", {
   order: integer("order").notNull(),
 });
 
+// ─── Services ────────────────────────────────────────────────
+// Offres de la micro-entreprise. L'ordre fixe la couleur et la taille du bloc
+// (1 = grand bloc avec la démo de l'éditeur).
+export const services = pgTable("services", {
+  id: serial("id").primaryKey(),
+  tag: varchar("tag", { length: 60 }).notNull(),
+  title: varchar("title", { length: 150 }).notNull(),
+  text: text("text").notNull(),
+  /** Détails affichés en pastilles, séparés par des virgules */
+  details: varchar("details", { length: 300 }),
+  order: integer("order").notNull(),
+});
+
 // ─── Site texts ──────────────────────────────────────────────
 // Textes courts de l'interface (boutons, titres, libellés), clé → valeur.
 export const siteTexts = pgTable("site_texts", {
