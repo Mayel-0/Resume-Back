@@ -5,6 +5,7 @@ import {
   sections,
   timeline,
   heroLayers,
+  services,
   skillCategories,
   skillItems,
   socials,
@@ -66,6 +67,31 @@ async function seed() {
     { layer: "L'API", tools: "Node.js, Express, Zod", order: 2 },
     { layer: "Les données", tools: "PostgreSQL, Drizzle", order: 3 },
     { layer: "Le serveur", tools: "Docker, Nginx, Oracle Cloud", order: 4 },
+  ]);
+
+  // ─── Services (micro-entreprise) ────────────────────────────
+  await db.insert(services).values([
+    {
+      tag: "Go Panel",
+      title: "Modifiez votre site sans m'appeler",
+      text: "Vous cliquez sur un texte, une image ou un prix, et vous le changez directement sur la page, un peu comme sur Shopify. Chaque modification est enregistrée comme une version : on peut toujours revenir en arrière.",
+      details: null,
+      order: 1,
+    },
+    {
+      tag: "Refonte",
+      title: "Un site refait à neuf",
+      text: "Je reprends vos textes et vos photos et je refais le site en React. Il est d'abord pensé pour le téléphone, il charge vite et il est facile à trouver sur Google.",
+      details: "React, Mobile d'abord, Référencement",
+      order: 2,
+    },
+    {
+      tag: "Hébergement",
+      title: "En ligne, et entretenu",
+      text: "Je mets le site sur mon serveur et je m'en occupe ensuite. Vous n'avez rien à gérer de technique.",
+      details: "Nom de domaine, HTTPS, Mises à jour, Sauvegardes",
+      order: 3,
+    },
   ]);
 
   // ─── Timeline ──────────────────────────────────────────────
